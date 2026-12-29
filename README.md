@@ -4,7 +4,7 @@ This is a port of [Chirper](https://github.com/laravel/bootcamp), the demo appli
 
 This port is unofficial. Laravel did not make it and does not endorse it. Laravel for Rust is a public beta: releases before 1.0 can include breaking changes.
 
-An earlier port, [chirper-rs](https://github.com/D-Nations/chirper-rs), uses axum, Askama and sqlx and not this framework.
+There are two ports of the same demo, so that you can compare them. The other port, [laravel--chirper-axum-rs](https://github.com/php2rust/laravel--chirper-axum-rs), uses axum, Askama and sqlx and not this framework. The section "Speed, memory and container scan" compares both with the PHP original.
 
 ## What moved, and to where
 
@@ -85,7 +85,7 @@ The PHP container has Apache, PHP 8.4, OPcache on, and cached configuration, rou
 | Laravel for PHP, with the SQLite settings of the Rust framework | 91 (85 to 92) | 533 ms | 2,226 ms | 202 MB |
 | Laravel for PHP, sessions in files | 95 (82 to 102) | 454 ms | 2,136 ms | 192 MB |
 | **This port, Laravel for Rust 0.7.0** | **824 (778 to 895)** | **60 ms** | **103 ms** | **78 MB** |
-| For reference: `chirper-rs`, Rust without Laravel | 1,091 (1,088 to 1,093) | 46 ms | 66 ms | 18 MB |
+| For reference: `laravel--chirper-axum-rs`, Rust without Laravel | 1,091 (1,088 to 1,093) | 46 ms | 66 ms | 18 MB |
 
 With one connection, the middle time for a page was about 22 ms in PHP and 2.7 ms in this port.
 
@@ -93,7 +93,7 @@ With one connection, the middle time for a page was about 22 ms in PHP and 2.7 m
 
 - A fair statement is "about 9 to 11 times more pages in a second for this page". The factor is 11 against PHP as delivered, and 9 against the faster PHP settings.
 - Rust uses the WAL mode of SQLite by default and PHP does not. This explains a part of the difference, thus the second row.
-- `chirper-rs` keeps sessions in memory and not in the database. Its row is not a pure comparison of frameworks.
+- `laravel--chirper-axum-rs` keeps sessions in memory and not in the database. Its row is not a pure comparison of frameworks.
 - These numbers must not be mixed with those of the first case study. That used a different computer.
 - This test keeps the processors full. A site with few visitors sees the difference for one page, about 19 ms, and the network usually takes longer than that.
 - Apache compresses pages and this port does not: 6 KB against 73 KB for the same page. Use a proxy or CDN that compresses, or add `CompressionLayer`. We did not include this work in the test.
@@ -109,9 +109,9 @@ With one connection, the middle time for a page was about 22 ms in PHP and 2.7 m
 - **The 2,084 findings are from the Debian base image, not from PHP or Laravel.** 843 of them are for Linux kernel headers, which a container does not run. None had a corrected Debian version on that day. `php:8.4-fpm-alpine` alone had 12.
 - With current packages, the application code is equal in this scan: 0 and 0. The scan does not show that Rust packages are safer than PHP packages.
 - `cargo audit` also found nothing in `Cargo.lock` (371 packages, 1,698 advisories). But the framework is new, and few people have examined it yet. "No known problem" is not "no problem".
-- Zero is true for one day only. The first port, `chirper-rs`, had 0 findings in its case study. On 2026-12-29 the same tool found 1 in it, and `cargo audit` found 6, because its packages were not updated. Rust applications also need regular updates.
+- Zero is true for one day only. The other port had 0 findings when it was made. On 2026-12-29 Trivy found 1 in it, and `cargo audit` found 6, because its packages were not updated. After an update on the same day, both tools found 0. Rust applications also need regular updates.
 
-To repeat the test: build `Dockerfile` as `chirper:rust`. In an updated checkout of the original, build `bench/laravel.Dockerfile` as `chirper:php`, then the two targets of `bench/laravel-variants.Dockerfile` as `chirper:php-wal` and `chirper:php-file`. Make the data with `bench/seed.py` and run `bench/load.py`. `chirper:handwritten` is the image of `chirper-rs`.
+To repeat the test: build `Dockerfile` as `chirper:rust`. In an updated checkout of the original, build `bench/laravel.Dockerfile` as `chirper:php`, then the two targets of `bench/laravel-variants.Dockerfile` as `chirper:php-wal` and `chirper:php-file`. Make the data with `bench/seed.py` and run `bench/load.py`. `chirper:handwritten` is the image of `laravel--chirper-axum-rs`. The load test used its version from before that update.
 
 ## What we did not test
 
