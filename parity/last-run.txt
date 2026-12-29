@@ -1,0 +1,137 @@
+SAME  guest GET / 200 200 
+SAME  guest GET /login 200 200 
+SAME  guest GET /register 200 200 
+SAME  guest GET /chirps/1/edit 302 302 
+KNOWN guest GET /nope 404 404 error page wording
+KNOWN guest GET /chirps 405 405 error page wording
+KNOWN guest GET /logout 405 405 error page wording
+SAME  guest GET /robots.txt 200 200 
+SAME  guest HEAD / 200 200 
+SAME  guest POST /chirps 302 302 
+SAME  guest PUT /chirps/1 302 302 
+SAME  guest DELETE /chirps/1 302 302 
+SAME  guest POST /logout 302 302 
+SAME  register empty 302 302 
+SAME  register missing fields 302 302 
+SAME  register short password 302 302 
+SAME  register mismatch 302 302 
+SAME  register no confirmation 302 302 
+SAME  register short+mismatch 302 302 
+SAME  register email 'plain' 302 302 
+SAME  register email 'a@b' 302 302 
+SAME  register email 'a b@example.com' 302 302 
+SAME  register email 'a@example.com.' 302 302 
+SAME  register email '.a@example.com' 302 302 
+SAME  register email 'a..b@example.com' 302 302 
+SAME  register email '"q q"@example.com' 302 302 
+SAME  register email 'a@-x.com' 302 302 
+SAME  register email 'ü@example.com' 302 302 
+SAME  register email 'a@exämple.com' 302 302 
+KNOWN register email 'a@[127.0.0.1]' 302 302 email rule
+SAME  register email 'a@example.com\nx' 302 302 
+SAME  register email '<x>@example.com' 302 302 
+SAME  register email "o'neil@example" 302 302 
+SAME  register email 'a@b@c.com' 302 302 
+KNOWN register email 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 302 302 email rule
+SAME  register email 'a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 302 302 
+SAME  register email 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 302 302 
+KNOWN register email 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 302 302 email rule
+SAME  register name 256 302 302 
+SAME  register name spaces 302 302 
+KNOWN register password 73 bytes 302 302 72-byte password limit
+KNOWN register array name 302 302 PHP answers 500
+KNOWN register array email 302 302 PHP answers 500
+SAME  register array password 302 302 
+SAME  register ok 302 302 
+SAME  signed-in home 200 200 
+SAME  signed-in /login 302 302 
+SAME  signed-in POST /register 302 302 
+SAME  register duplicate 302 302 
+SAME  register duplicate other case 302 302 
+SAME  register html name, spaces round email 302 302 
+SAME  register unicode name 255 302 302 
+SAME  register password with outer spaces 302 302 
+SAME  chirp ok 302 302 
+SAME  chirp empty 302 302 
+SAME  chirp missing 302 302 
+SAME  chirp spaces 302 302 
+SAME  chirp 255 302 302 
+SAME  chirp 256 302 302 
+SAME  chirp emoji 255 302 302 
+SAME  chirp emoji 256 302 302 
+SAME  chirp html 302 302 
+SAME  chirp crlf 302 302 
+SAME  chirp 255 with crlf 302 302 
+SAME  chirp trim 302 302 
+SAME  chirp nbsp 302 302 
+KNOWN chirp zero width 302 302 zero-width characters are not trimmed
+SAME  chirp ideographic space 302 302 
+KNOWN chirp only zero width 302 302 zero-width characters are not trimmed
+SAME  chirp zero 302 302 
+KNOWN chirp array 302 302 PHP answers 500
+SAME  chirp nul 302 302 
+SAME  chirp jinja 302 302 
+SAME  chirp extra field 302 302 
+SAME  chirp zwj 302 302 
+SAME  edit own 200 200 
+SAME  update own 302 302 
+SAME  update via _method 302 302 
+SAME  update lower-case _method 302 302 
+KNOWN update PATCH 405 405 error page wording
+SAME  update empty 302 302 
+SAME  update 256 302 302 
+SAME  update mass 302 302 
+KNOWN edit id 9999 404 404 error page wording
+KNOWN edit id abc 404 404 error page wording
+KNOWN edit id 1abc 404 404 error page wording
+SAME  edit id 01 200 200 
+KNOWN edit id -1 404 404 error page wording
+KNOWN edit id 1.0 200 404 PHP lets SQLite convert the text to a number; same
+KNOWN edit id %201 200 404 PHP lets SQLite convert the text to a number; same
+KNOWN edit id 99999999999999999999 404 404 error page wording
+SAME  login ok other 302 302 
+KNOWN edit other 403 403 error page wording
+KNOWN update other 403 403 error page wording
+KNOWN update other invalid 403 403 error page wording
+KNOWN delete other 403 403 error page wording
+KNOWN delete missing 404 404 error page wording
+KNOWN no csrf 419 403 403 in place of 419; error page wording
+KNOWN bad csrf 419 403 403 in place of 419; error page wording
+SAME  delete own 302 302 
+SAME  delete via _method 302 302 
+SAME  json chirp invalid 422 422 
+KNOWN json 404 404 404 error wording
+SAME  json 403 403 403 
+SAME  json guest 401 401 
+SAME  json register 422 422 
+SAME  logout 302 302 
+SAME  after logout 302 302 
+SAME  intended 1 302 302 
+SAME  intended 2 302 302 
+SAME  login wrong password 302 302 
+SAME  login unknown 302 302 
+SAME  login empty 302 302 
+SAME  login bad email 302 302 
+SAME  login other case 302 302 
+SAME  login password spaces 302 302 
+SAME  login remember='on' 302 302 
+SAME  login remember='1' 302 302 
+SAME  login remember='0' 302 302 
+SAME  login remember='true' 302 302 
+SAME  login remember='false' 302 302 
+SAME  login remember='' 302 302 
+SAME  login remember='yes' 302 302 
+SAME  login remember='off' 302 302 
+SAME  login remember='junk' 302 302 
+SAME  login 73 bytes 302 302 
+SAME  remember login 302 302 
+SAME  remembered after session loss 200 200 
+SAME  brute force 1 302 302 
+SAME  brute force 2 302 302 
+SAME  brute force 3 302 302 
+SAME  brute force 4 302 302 
+SAME  brute force 5 302 302 
+KNOWN brute force 6 302 302 login limit
+KNOWN brute force 7 302 302 login limit
+
+ 135 Counter({'SAME ': 105, 'KNOWN': 30})
