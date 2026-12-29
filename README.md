@@ -71,10 +71,52 @@ The first release run also showed 22 differences in the order of chirps. The two
 | Response headers | None added | `X-Frame-Options`, `X-Content-Type-Options`, `X-Request-Id` |
 | Factory users | Have a random remember token | Have none |
 
+## Speed, memory and container scan
+
+Measured on 2026-12-29. All the files are in `bench/`, and each run is in `bench/load-results.json`.
+
+**Method.** One cloud computer with 4 virtual CPUs (Intel Xeon, 2.60 GHz). Each application ran alone, in a container with 2 CPUs and 512 MB. The load tool, oha 1.17.0, used the other 2 CPUs. It kept 50 connections open and asked for `/` without a cookie for 15 seconds, after 4 seconds of warm-up. We did three rounds, each with a new container and a new copy of one SQLite file (10 users, 200 chirps; the page shows 50). Every answer had status 200. Both logs had no errors. The load tool asked for pages without compression.
+
+The PHP container has Apache, PHP 8.4, OPcache on, and cached configuration, routes and views. For this test we updated all its packages (Laravel 12.78.0), which is newer than the version in the comparison above.
+
+| Median of 3 rounds (lowest to highest) | Pages in a second | Middle wait | Slowest 1% wait at least | Highest memory |
+|---|---|---|---|---|
+| Laravel for PHP, as delivered | 75 (74 to 76) | 368 ms | 3,589 ms | 200 MB |
+| Laravel for PHP, with the SQLite settings of the Rust framework | 91 (85 to 92) | 533 ms | 2,226 ms | 202 MB |
+| Laravel for PHP, sessions in files | 95 (82 to 102) | 454 ms | 2,136 ms | 192 MB |
+| **This port, Laravel for Rust 0.7.0** | **824 (778 to 895)** | **60 ms** | **103 ms** | **78 MB** |
+| For reference: `chirper-rs`, Rust without Laravel | 1,091 (1,088 to 1,093) | 46 ms | 66 ms | 18 MB |
+
+With one connection, the middle time for a page was about 22 ms in PHP and 2.7 ms in this port.
+
+**How to read this.**
+
+- A fair statement is "about 9 to 11 times more pages in a second for this page". The factor is 11 against PHP as delivered, and 9 against the faster PHP settings.
+- Rust uses the WAL mode of SQLite by default and PHP does not. This explains a part of the difference, thus the second row.
+- `chirper-rs` keeps sessions in memory and not in the database. Its row is not a pure comparison of frameworks.
+- These numbers must not be mixed with those of the first case study. That used a different computer.
+- This test keeps the processors full. A site with few visitors sees the difference for one page, about 19 ms, and the network usually takes longer than that.
+- Apache compresses pages and this port does not: 6 KB against 73 KB for the same page. Use a proxy or CDN that compresses, or add `CompressionLayer`. We did not include this work in the test.
+
+**Images and scan** (Trivy 0.77.0, database of 2026-12-29):
+
+| | Laravel for PHP | This port |
+|---|---|---|
+| Image, unpacked / compressed | 779 MB / 186 MB | 66 MB / 18 MB |
+| Findings in the application packages | 0 after an update of all packages (84 before it) | 0 in 274 packages |
+| Findings in the operating system | 2,084 (1,180 different numbers) | 0, there is no operating system in the image |
+
+- **The 2,084 findings are from the Debian base image, not from PHP or Laravel.** 843 of them are for Linux kernel headers, which a container does not run. None had a corrected Debian version on that day. `php:8.4-fpm-alpine` alone had 12.
+- With current packages, the application code is equal in this scan: 0 and 0. The scan does not show that Rust packages are safer than PHP packages.
+- `cargo audit` also found nothing in `Cargo.lock` (371 packages, 1,698 advisories). But the framework is new, and few people have examined it yet. "No known problem" is not "no problem".
+- Zero is true for one day only. The first port, `chirper-rs`, had 0 findings in its case study. On 2026-12-29 the same tool found 1 in it, and `cargo audit` found 6, because its packages were not updated. Rust applications also need regular updates.
+
+To repeat the test: build `Dockerfile` as `chirper:rust`. In an updated checkout of the original, build `bench/laravel.Dockerfile` as `chirper:php`, then the two targets of `bench/laravel-variants.Dockerfile` as `chirper:php-wal` and `chirper:php-file`. Make the data with `bench/seed.py` and run `bench/load.py`. `chirper:handwritten` is the image of `chirper-rs`.
+
 ## What we did not test
 
 - MySQL and PostgreSQL. Only SQLite was used.
-- Speed, memory, and container scans. This README makes no claim about them.
+- Speed with MySQL or PostgreSQL, on a real network, with Laravel Octane, with PHP-FPM, or for other pages than `/`.
 - Queues, mail, broadcasting, file storage. Chirper does not use them.
 - Browsers other than Chromium.
 

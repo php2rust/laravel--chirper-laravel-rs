@@ -19,6 +19,7 @@ Checked on 2026-12-29 with one small application, on SQLite. The framework is a 
 6. **Migrations with the same file name do not run again.** This is good for `users`. But it also means that the `sessions` and `cache` tables keep their PHP format.
 7. **Do not add the documented lower-case step for email without a check.** The guide shows `#[transform(lowercase)]`. On SQLite and PostgreSQL, a person stored as `Mixed@Example.com` would then not be found. We concluded this from the guide and did not test it.
 8. **There is no migration rollback.** The guide says that migrations only go forward.
+9. **Pages are not compressed by default.** Apache sent the first page as 6 KB, the Rust application as 73 KB. Use a proxy or CDN that compresses, or add `CompressionLayer`, which the middleware guide describes.
 
 ## Better than the original without extra work
 
