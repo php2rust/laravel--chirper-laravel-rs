@@ -12,7 +12,7 @@ This is a port of [Chirper](https://github.com/laravel/bootcamp), the demo appli
 
 This port is unofficial. Laravel did not make it and does not endorse it. Laravel for Rust is a public beta: releases before 1.0 can include breaking changes.
 
-There are two ports of the same demo, so that you can compare them. The other port, [laravel--chirper-axum-rs](https://github.com/php2rust/laravel--chirper-axum-rs), uses axum, Askama and sqlx and not this framework. The section "Speed, memory and container scan" compares both with the PHP original.
+There are two ports of the same demo, so that you can compare them. The other port, [laravel--chirper-axum-rs](https://github.com/php2rust/laravel--chirper-axum-rs), uses axum, Askama and rusqlite and not this framework. The section "Compared with the axum port" gives the speed of both.
 
 ## What moved, and to where
 
@@ -93,7 +93,6 @@ The PHP container has Apache, PHP 8.4, OPcache on, and cached configuration, rou
 | Laravel for PHP, with the SQLite settings of the Rust framework | 91 (85 to 92) | 533 ms | 2,226 ms | 202 MB |
 | Laravel for PHP, sessions in files | 95 (82 to 102) | 454 ms | 2,136 ms | 192 MB |
 | **This port, Laravel for Rust 0.7.0** | **824 (778 to 895)** | **60 ms** | **103 ms** | **78 MB** |
-| For reference: `laravel--chirper-axum-rs`, Rust without Laravel | 1,091 (1,088 to 1,093) | 46 ms | 66 ms | 18 MB |
 
 With one connection, the middle time for a page was about 22 ms in PHP and 2.7 ms in this port.
 
@@ -101,12 +100,33 @@ With one connection, the middle time for a page was about 22 ms in PHP and 2.7 m
 
 - A fair statement is "about 9 to 11 times more pages in a second for this page". The factor is 11 against PHP as delivered, and 9 against the faster PHP settings.
 - Rust uses the WAL mode of SQLite by default and PHP does not. This explains a part of the difference, thus the second row.
-- `laravel--chirper-axum-rs` keeps sessions in memory and not in the database. Its row is not a pure comparison of frameworks.
 - These numbers must not be mixed with those of the first case study. That used a different computer.
 - This test keeps the processors full. A site with few visitors sees the difference for one page, about 19 ms, and the network usually takes longer than that.
 - Apache compresses pages and this port does not: 6 KB against 73 KB for the same page. Use a proxy or CDN that compresses, or add `CompressionLayer`. We did not include this work in the test.
 
-**Images and scan** (Trivy 0.77.0, database of 2026-12-29):
+### Compared with the axum port
+
+Until 2026-12-30, [laravel--chirper-axum-rs](https://github.com/php2rust/laravel--chirper-axum-rs) used a different database driver (sqlx) and kept its sessions in memory, so a comparison with this port was not fair. It now uses the same driver as this framework (rusqlite 0.43.0), the same SQLite settings, the same memory allocator, and sessions in the database.
+
+Measured on 2026-12-30, with the same method as above, but for 10 seconds in each round and on a different computer (4 virtual CPUs, Intel Xeon, 2.10 GHz). Do not mix these numbers with the table above.
+
+| Median of 3 rounds (lowest to highest) | Pages in a second | Middle wait | Slowest 1% wait at least | Highest memory |
+|---|---|---|---|---|
+| Laravel for PHP, as delivered | 112 (108 to 121) | 203 ms | 3,019 ms | 197 MB |
+| **This port, Laravel for Rust 0.7.0** | **1,274 (1,265 to 1,311)** | **39 ms** | **63 ms** | **80 MB** |
+| **The axum port, without a framework like Laravel** | **2,289 (2,236 to 2,502)** | **21 ms** | **40 ms** | **90 MB** |
+
+- For this page, the axum port answers about 1.8 times as many requests. An earlier series on the same day gave the same factor (its README has those numbers).
+- With one connection, the middle time for a page was 1.6 ms in this port, 0.8 ms in the axum port and 15 ms in PHP.
+- The memory of the two Rust ports is almost equal.
+- The work is not identical. This port reads the authors with a second query, as Laravel does, and the axum port uses one join.
+- The axum port has more code to write and maintain: about 880 lines of Rust against about 360 lines here, without tests, templates, comments and empty lines.
+
+Each run is in `bench/axum-comparison.json`. The test is `bench/load.py` of the axum port.
+
+### Images and scan
+
+Scanned with Trivy 0.77.0, database of 2026-12-29:
 
 | | Laravel for PHP | This port |
 |---|---|---|
@@ -119,7 +139,7 @@ With one connection, the middle time for a page was about 22 ms in PHP and 2.7 m
 - `cargo audit` also found nothing in `Cargo.lock` (371 packages, 1,698 advisories). But the framework is new, and few people have examined it yet. "No known problem" is not "no problem".
 - Zero is true for one day only. The other port had 0 findings when it was made. On 2026-12-29 Trivy found 1 in it, and `cargo audit` found 6, because its packages were not updated. After an update on the same day, both tools found 0. Rust applications also need regular updates.
 
-To repeat the test: build `Dockerfile` as `chirper:rust`. In an updated checkout of the original, build `bench/laravel.Dockerfile` as `chirper:php`, then the two targets of `bench/laravel-variants.Dockerfile` as `chirper:php-wal` and `chirper:php-file`. Make the data with `bench/seed.py` and run `bench/load.py`. `chirper:handwritten` is the image of `laravel--chirper-axum-rs`. The load test used its version from before that update.
+To repeat the test: build `Dockerfile` as `chirper:rust`. In an updated checkout of the original, build `bench/laravel.Dockerfile` as `chirper:php`, then the two targets of `bench/laravel-variants.Dockerfile` as `chirper:php-wal` and `chirper:php-file`. Make the data with `bench/seed.py` and run `bench/load.py`. `bench/load-results.json` also has runs of `chirper:handwritten`. That is an old version of `laravel--chirper-axum-rs`, with sqlx and sessions in memory; do not use it to compare the two ports.
 
 ## What we did not test
 
