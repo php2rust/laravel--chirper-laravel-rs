@@ -1,5 +1,9 @@
 # Chirper on Laravel for Rust
 
+<a href="https://www.php2rust.io/"><img src="https://raw.githubusercontent.com/php2rust/.github/main/php2rust.svg" alt="php2rust — PHP to Rust" width="360" height="88"></a>
+
+[Website](https://www.php2rust.io/) · [Case study](https://php2rust.io/en/case-studies/chirper-laravel-rust) · [All projects](https://github.com/php2rust)
+
 This is a port of [Chirper](https://github.com/laravel/bootcamp), the demo application of the Laravel Bootcamp, from Laravel 12 (PHP) to [Laravel for Rust](https://github.com/laravel/rust) 0.7.0, the official framework.
 
 This port is unofficial. Laravel did not make it and does not endorse it. Laravel for Rust is a public beta: releases before 1.0 can include breaking changes.
