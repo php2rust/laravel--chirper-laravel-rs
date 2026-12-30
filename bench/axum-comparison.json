@@ -1,0 +1,155 @@
+[
+ {
+  "round": 1,
+  "variant": "php",
+  "per_second": 121.1,
+  "pages": 1283,
+  "codes": {
+   "200": 1283
+  },
+  "errors": {},
+  "p50_ms": 174.8,
+  "p99_ms": 5058.4,
+  "idle_mb": 36,
+  "peak_mb": 197,
+  "bytes": 72678,
+  "session_rows": 1835,
+  "log_errors": 0
+ },
+ {
+  "round": 1,
+  "variant": "laravel-rust",
+  "per_second": 1311.4,
+  "pages": 13143,
+  "codes": {
+   "200": 13143
+  },
+  "errors": {},
+  "p50_ms": 38.5,
+  "p99_ms": 61.9,
+  "idle_mb": 22,
+  "peak_mb": 80,
+  "bytes": 72644,
+  "session_rows": 18410,
+  "log_errors": 0
+ },
+ {
+  "round": 1,
+  "variant": "axum-rusqlite-database",
+  "per_second": 2502.4,
+  "pages": 25070,
+  "codes": {
+   "200": 25070
+  },
+  "errors": {},
+  "p50_ms": 19.0,
+  "p99_ms": 37.4,
+  "idle_mb": 10,
+  "peak_mb": 86,
+  "bytes": 72567,
+  "session_rows": 35255,
+  "log_errors": 0
+ },
+ {
+  "round": 2,
+  "variant": "php",
+  "per_second": 111.5,
+  "pages": 1186,
+  "codes": {
+   "200": 1186
+  },
+  "errors": {},
+  "p50_ms": 213.1,
+  "p99_ms": 3005.1,
+  "idle_mb": 37,
+  "peak_mb": 189,
+  "bytes": 72678,
+  "session_rows": 1749,
+  "log_errors": 0
+ },
+ {
+  "round": 2,
+  "variant": "laravel-rust",
+  "per_second": 1274.4,
+  "pages": 12787,
+  "codes": {
+   "200": 12787
+  },
+  "errors": {},
+  "p50_ms": 39.4,
+  "p99_ms": 63.3,
+  "idle_mb": 21,
+  "peak_mb": 76,
+  "bytes": 72644,
+  "session_rows": 17960,
+  "log_errors": 0
+ },
+ {
+  "round": 2,
+  "variant": "axum-rusqlite-database",
+  "per_second": 2288.5,
+  "pages": 23047,
+  "codes": {
+   "200": 23047
+  },
+  "errors": {},
+  "p50_ms": 20.6,
+  "p99_ms": 39.9,
+  "idle_mb": 10,
+  "peak_mb": 90,
+  "bytes": 72567,
+  "session_rows": 32167,
+  "log_errors": 0
+ },
+ {
+  "round": 3,
+  "variant": "php",
+  "per_second": 108.4,
+  "pages": 1139,
+  "codes": {
+   "200": 1139
+  },
+  "errors": {},
+  "p50_ms": 203.2,
+  "p99_ms": 3018.9,
+  "idle_mb": 37,
+  "peak_mb": 190,
+  "bytes": 72678,
+  "session_rows": 1675,
+  "log_errors": 0
+ },
+ {
+  "round": 3,
+  "variant": "laravel-rust",
+  "per_second": 1264.7,
+  "pages": 12677,
+  "codes": {
+   "200": 12677
+  },
+  "errors": {},
+  "p50_ms": 39.8,
+  "p99_ms": 62.7,
+  "idle_mb": 21,
+  "peak_mb": 72,
+  "bytes": 72644,
+  "session_rows": 17739,
+  "log_errors": 0
+ },
+ {
+  "round": 3,
+  "variant": "axum-rusqlite-database",
+  "per_second": 2236.0,
+  "pages": 22412,
+  "codes": {
+   "200": 22412
+  },
+  "errors": {},
+  "p50_ms": 21.0,
+  "p99_ms": 41.6,
+  "idle_mb": 10,
+  "peak_mb": 90,
+  "bytes": 72567,
+  "session_rows": 31446,
+  "log_errors": 0
+ }
+]
